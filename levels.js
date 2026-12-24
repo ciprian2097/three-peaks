@@ -4,19 +4,19 @@ import { dealFrom, easeOf, randomFrom, replay, winningLine } from "./engine.js";
 // so level 57 is the same deal on every phone. All of them can be won without help cards.
 //
 // The first 30 deals: every seed was checked by the solver in engine.js and can be won without help cards.
-// [seed, goal type ("s" = streak of at least, "d" = at most this many draws), goal value, ro, en]
+// [seed, goal type ("s" = streak of at least, "d" = at most this many draws), goal value]
 export const CHAPTERS = [
   {
     ro: ["Poiana Dimineții", "Ușor", "Leagă serii lungi. Asul prinde și Regele, și cartea 2."],
     en: ["Morning Glade", "Easy", "Build long runs. An ace links both the king and the 2."],
     sky: ["#f7b98b", "#fbe3bd"], hills: ["#d99a86", "#a9787f", "#6d8f6b", "#3f6b52"], sun: "#fff3d0",
     levels: [
-      [1524, "s", 5, "Rouă", "Dew"],
-      [1248, "s", 6, "Cărarea ierbii", "Grass path"],
-      [1024, "s", 7, "Stâna veche", "Old sheepfold"],
-      [2334, "d", 16, "Izvorul", "The spring"],
-      [287, "s", 7, "Fânețe", "Hayfields"],
-      [598, "d", 16, "Podul de lemn", "Wooden bridge"],
+      [1524, "s", 5],
+      [1248, "s", 6],
+      [1024, "s", 7],
+      [2334, "d", 16],
+      [287, "s", 7],
+      [598, "d", 16],
     ],
   },
   {
@@ -24,12 +24,12 @@ export const CHAPTERS = [
     en: ["Fir Forest", "Steady", "With two options, take the one that turns over a new card."],
     sky: ["#7fb7b0", "#d8ead2"], hills: ["#79a69c", "#4d8079", "#2f6059", "#1d443f"], sun: "#fffbe0",
     levels: [
-      [636, "d", 20, "Umbra brazilor", "Fir shade"],
-      [1674, "s", 7, "Ferigi", "Ferns"],
-      [157, "d", 17, "Luminișul", "The clearing"],
-      [1136, "s", 5, "Trunchiul despicat", "Split trunk"],
-      [1900, "d", 14, "Cascada mică", "Little falls"],
-      [2426, "s", 7, "Marginea pădurii", "Forest edge"],
+      [636, "d", 20],
+      [1674, "s", 7],
+      [157, "d", 17],
+      [1136, "s", 5],
+      [1900, "d", 14],
+      [2426, "s", 7],
     ],
   },
   {
@@ -37,12 +37,12 @@ export const CHAPTERS = [
     en: ["Narrow Gorge", "Tactical", "Watch all three peaks: the way often crosses from one to another."],
     sky: ["#5d9fc4", "#f3dcc0"], hills: ["#c98d72", "#a9634f", "#7d4240", "#4f2b33"], sun: "#fff1d6",
     levels: [
-      [1912, "s", 7, "Poarta de piatră", "Stone gate"],
-      [628, "d", 17, "Ecoul", "The echo"],
-      [450, "s", 7, "Puntea", "Footbridge"],
-      [1915, "d", 17, "Peretele roșu", "Red wall"],
-      [2360, "s", 7, "Grota", "The cave"],
-      [46, "d", 21, "Ieșirea din chei", "Gorge exit"],
+      [1912, "s", 7],
+      [628, "d", 17],
+      [450, "s", 7],
+      [1915, "d", 17],
+      [2360, "s", 7],
+      [46, "d", 21],
     ],
   },
   {
@@ -50,12 +50,12 @@ export const CHAPTERS = [
     en: ["Dusk on the Ridge", "Hard", "A wrong branch costs several draws. Check what it can reveal."],
     sky: ["#6b3f77", "#f08a62"], hills: ["#a8506d", "#74375f", "#4a2650", "#2c183a"], sun: "#ffd58c",
     levels: [
-      [128, "d", 13, "Ultima rază", "Last ray"],
-      [2484, "s", 7, "Șaua vântului", "Wind saddle"],
-      [178, "d", 19, "Jarul", "Embers"],
-      [1923, "s", 6, "Refugiul", "The hut"],
-      [2254, "d", 14, "Creasta lungă", "Long ridge"],
-      [719, "s", 7, "După apus", "After sunset"],
+      [128, "d", 13],
+      [2484, "s", 7],
+      [178, "d", 19],
+      [1923, "s", 6],
+      [2254, "d", 14],
+      [719, "s", 7],
     ],
   },
   {
@@ -63,17 +63,17 @@ export const CHAPTERS = [
     en: ["Summit of Stars", "Expert", "Compare your next two moves and keep draws for the last peak."],
     sky: ["#101a45", "#4a5fa5"], stars: true, hills: ["#3d5191", "#2a3a74", "#1b2756", "#101838"], sun: "#f4f1dc",
     levels: [
-      [880, "s", 7, "Prima stea", "First star"],
-      [1071, "d", 21, "Zăpezi", "Snowfields"],
-      [1731, "s", 6, "Carul Mare", "The Plough"],
-      [1359, "d", 14, "Colțul umbrei", "Shadow notch"],
-      [1789, "s", 7, "Calea Lactee", "Milky Way"],
-      [615, "d", 20, "Cele trei vârfuri", "The three peaks"],
+      [880, "s", 7],
+      [1071, "d", 21],
+      [1731, "s", 6],
+      [1359, "d", 14],
+      [1789, "s", 7],
+      [615, "d", 20],
     ],
   },
 ];
 const FIXED = CHAPTERS.flatMap((c, chapter) =>
-  c.levels.map(([seed, goal, value, ro, en], n) => ({ seed, goal, value, ro, en, chapter, n })),
+  c.levels.map(([seed, goal, value], n) => ({ seed, goal, value, chapter, n })),
 );
 
 // Five more places. Chapters 6 to 10 use them, then all ten repeat with a number after the name.

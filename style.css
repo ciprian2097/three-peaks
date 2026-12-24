@@ -18,6 +18,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #game{display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 6px}
 h1{margin:0;flex:1;text-align:center;font-size:25px;line-height:1.05;background:var(--paper);border-radius:14px;padding:6px 10px 3px;box-shadow:0 3px 0 #241a3a55}
+#game h1{min-height:48px;display:flex;flex-direction:column;justify-content:center}
 h1 small{display:block;font:500 13px/1.2 system-ui,-apple-system,sans-serif}
 .round{width:48px;height:48px;flex:none;border-radius:50%;background:var(--paper);display:grid;place-items:center;box-shadow:0 3px 0 #241a3a55}
 .round svg{width:24px}
@@ -107,7 +108,7 @@ p{margin:6px 0}li{margin:8px 0}ul,ol{padding-left:22px}
 .levels .on{box-shadow:inset 0 0 0 4px var(--accent)}
 .levels svg{position:absolute;right:9px;top:9px;width:20px}
 .levels .star{fill:var(--accent);stroke:var(--accent)}
-@media(max-height:560px){.view{max-width:900px}#game{gap:4px}#game header{height:48px}#game h1{flex:none;font-size:18px;padding:5px 14px 2px;margin-right:auto}#goal{display:none}#say{min-height:30px;padding:2px 12px}nav button{min-height:44px}#stats{padding:3px}dd{font-size:18px}}
+@media(max-height:560px){.view{max-width:900px}#game{gap:4px}#game header{height:48px}#game h1{flex:none;min-height:0;font-size:18px;padding:5px 14px 2px;margin-right:auto}#goal{display:none}#say{min-height:30px;padding:2px 12px}nav button{min-height:44px}#stats{padding:3px}dd{font-size:18px}}
 @media(max-height:560px) and (orientation:landscape){#edge-top,#edge-bottom{display:none}#stats{position:absolute;left:0;right:0;margin:auto;width:270px}#table{flex-direction:row;--ch:1.5;--u:min(7.400cqw,22cqh);--step:calc(var(--u)*.92)}
 #home{display:grid;grid-template-columns:1fr 1.2fr;grid-template-rows:auto auto 1fr;column-gap:24px;align-items:center;justify-items:center;max-width:none;padding-inline:max(24px,env(safe-area-inset-left))}#home h1{font-size:44px}.fan{height:100%}#home .btns{grid-column:2;grid-row:1/-1}#home p{align-self:start}}
 @media(max-width:350px){#home .btns .btn:not(.main){font-size:14px}#home{gap:10px}}

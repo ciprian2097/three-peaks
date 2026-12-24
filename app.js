@@ -50,8 +50,6 @@ const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n === 0 || (n % 10
 const drawsText = (n) => t(plural(n, "tragere", "trageri", "de trageri"), n === 1 ? "1 draw" : `${n} draws`);
 const isLevel = (k) => /^\d{1,6}$/.test(k);
 const nameOf = (k) => (isLevel(k) ? t(`Nivelul ${+k + 1}`, `Level ${+k + 1}`) : t("Partidă liberă", "Free deal"));
-/** The first 30 levels have their own names; later ones carry the name of the place. */
-const placeOf = (k) => (levelAt(+k).ro ? t(levelAt(+k).ro, levelAt(+k).en) : chapterAt(chapterOf(k))[store.lang][0]);
 const goalText = (l) =>
   l.goal === "s"
     ? t(`Serie de minimum\u00a0${l.value}`, `Streak of ${l.value}+`)
@@ -152,10 +150,10 @@ function home() {
   const next = target(), going = inProgress(next);
   const stars = Object.values(store.records).filter((r) => r.goal).length;
   $("home").innerHTML = `<h1>Three Peaks</h1>
-    <p>${doneCount() ? t(`Niveluri terminate: ${doneCount()}. Stele: ${stars}`, `Levels cleared: ${doneCount()}. Stars: ${stars}`) : t("Solitaire TriPeaks cu niveluri nesfârșite", "TriPeaks solitaire with endless levels")}</p>
+    <p>${doneCount() ? t(`Ai ajuns la nivelul ${reached() + 1}. Stele: ${stars}`, `You reached level ${reached() + 1}. Stars: ${stars}`) : "Solitaire TriPeaks"}</p>
     <div class="fan" aria-hidden="true">${[[11, -24], [38, -8], [0, 8], [14, 24]].map(([card, r]) => `<div class="c${tint(card)}" style="--r:${r}deg">${face(card)}</div>`).join("")}</div>
     <div class="btns">
-      <button class="btn main" data-a="play">${going ? t("Continuă", "Continue") : t("Joacă", "Play")}<small>${nameOf(next)}${isLevel(next) ? `: ${placeOf(next)}` : ""}</small></button>
+      <button class="btn main" data-a="play">${going ? t("Continuă", "Continue") : t("Joacă", "Play")}<small>${nameOf(next)}</small></button>
       <button class="btn half" data-a="levels">${t("Niveluri", "Levels")}</button>
       <button class="btn half" data-a="free">${t("Partidă liberă", "Free deal")}</button>
       <button class="btn" data-a="stats">${t("Statistici", "Stats")}</button>
@@ -181,10 +179,10 @@ function levels(from = null, stay = null) {
       return `<div class="strip">${stripSvg(c, `strip${k}`)}<h2>${c[store.lang][0]}</h2><b>${own.filter((i) => store.records[i]).length}/${PER_CHAPTER}</b></div><p>${c[store.lang][1]}. ${c[store.lang][2]}</p><div class="levels">${own.map((i) => {
       const r = store.records[i];
       const info = inProgress(i) ? t("Partidă începută", "In progress") : r?.score ? `${t("Record", "Best")}: ${r.score}` : goalText(levelAt(i));
-      return `<button data-a="start:${i}" class="${r ? "done" : ""}${inProgress(i) ? " on" : ""}"><strong>${levelAt(i).ro ? `${i + 1}. ${placeOf(i)}` : nameOf(i)}</strong>${info}${r?.goal ? STAR : r ? CHECK : ""}</button>`;
+      return `<button data-a="start:${i}" class="${r ? "done" : ""}${inProgress(i) ? " on" : ""}"><strong>${nameOf(i)}</strong>${info}${r?.goal ? STAR : r ? CHECK : ""}</button>`;
     }).join("")}</div>`;
     }).join("") +
-    `<p class="more">${t(`Urmează: ${chapterAt(last + 1).ro[0]}. Capitolele noi se deschid pe măsură ce avansezi, la nesfârșit.`, `Next: ${chapterAt(last + 1).en[0]}. New chapters keep opening as you advance, without end.`)}</p>`;
+    `<p class="more">${t(`Urmează: ${chapterAt(last + 1).ro[0]}. Capitolele noi se deschid pe măsură ce avansezi.`, `Next: ${chapterAt(last + 1).en[0]}. New chapters open as you advance.`)}</p>`;
   if (stay !== null) {
     // Earlier chapters were added above: keep the same place in view.
     $("levels").scrollTop = $("levels").scrollHeight - stay;
@@ -200,7 +198,8 @@ const BACK = `<svg viewBox="0 0 40 60" preserveAspectRatio="xMidYMid slice"><pat
 
 function render({ before = null, dealing = false } = {}) {
   const l = level();
-  $("chapter").textContent = l ? placeOf(id) : `${t("Câștigate", "Won")}: ${store.freeWins}`;
+  $("chapter").hidden = !!l;
+  $("chapter").textContent = l ? "" : `${t("Câștigate", "Won")}: ${store.freeWins}`;
   $("name").textContent = nameOf(id);
   $("go-home").setAttribute("aria-label", t("Ecranul principal", "Home"));
   $("open-menu").setAttribute("aria-label", t("Meniu", "Menu"));
@@ -397,7 +396,6 @@ function won() {
   celebrate();
   busy = true;
   const next = l ? target() : "free";
-  const last = l && l.n === PER_CHAPTER - 1;
   setTimeout(() => {
     if (!busy) return; // the player already left this screen
     busy = false;
@@ -406,7 +404,7 @@ function won() {
       `<p class="big">${state.score}</p><p style="text-align:center">${record ? t("Record nou!", "New best!") : l && old?.score ? `${t("Recordul tău", "Your best")}: ${store.records[id].score}` : t("puncte", "points")}</p>` +
         nums([[t("Trageri", "Draws"), state.drawn], [t("Seria maximă", "Top streak"), state.best], [t("Ajutoare", "Help cards"), state.helps]]) +
         (note ? `<p>${note}</p>` : "") +
-        (l ? `<p>${last ? t(`Ai trecut de ${chapter().ro[0]}. Urmează ${chapterAt(l.chapter + 1).ro[0]}.`, `You made it through ${chapter().en[0]}. Next: ${chapterAt(l.chapter + 1).en[0]}.`) : t(`Niveluri terminate: ${doneCount()}.`, `Levels cleared: ${doneCount()}.`)}</p>` : "") +
+        (l ? `<p>${t(`Niveluri terminate: ${doneCount()}.`, `Levels cleared: ${doneCount()}.`)}</p>` : "") +
         `<div class="stack">${btn("next", next === "free" ? t("Altă partidă liberă", "Another free deal") : `${t("Mai departe", "Next")}: ${nameOf(next)}`, "main")}${btn("restart", t("Joacă din nou", "Play again"))}${btn("home", t("Ecranul principal", "Home"))}</div>`,
       { next: () => open(next), restart: again, home: goHome },
       true,
@@ -440,8 +438,8 @@ function rules() {
   sheet(
     t("Cum se joacă", "How to play"),
     t(
-      `<ul><li>Atinge o carte descoperită cu o treaptă mai mare sau mai mică decât cartea curentă. Culoarea nu contează.</li><li>Regele și Asul se leagă între ei.</li><li>O carte se întoarce când dispar ambele cărți care o acoperă.</li><li>Dacă nimic nu se potrivește, atinge pachetul. Ai 23 de trageri, iar fiecare întrerupe seria.</li><li>Câștigi când cureți toate cele 28 de cărți.</li></ul><h3>Când te blochezi</h3><p><b>Dă-mi o carte</b> îți dă cartea cu care poți lua cele mai multe cărți din poziția ta. E nelimitat și nu consumă pachetul.</p><p><b>Indiciu</b> îți arată o mutare bună. <b>Înapoi</b> anulează oricâte mutări.</p><h3>Punctaj</h3><p>Prima carte dintr-o serie aduce 100 de puncte, iar fiecare carte la rând aduce cu 25 mai mult. La final primești ${G.DRAW_BONUS} de puncte pentru fiecare tragere nefolosită. O carte de ajutor costă ${G.HELP_COST} de puncte.</p><h3>Provocări</h3><p>Fiecare nivel are o provocare opțională, pentru o stea. Indiciile și anulările sunt permise, cărțile de ajutor nu.</p><h3>Salvare</h3><p>Fiecare partidă începută se salvează singură, pe acest telefon.</p>`,
-      `<ul><li>Tap an open card one rank above or below the current card. Suits do not matter.</li><li>The king and the ace connect.</li><li>A card turns over once both cards covering it are gone.</li><li>With no match, tap the stock. There are 23 draws, and each one resets your streak.</li><li>Clear all 28 cards to win.</li></ul><h3>When you are stuck</h3><p><b>Give me a card</b> hands you the card that clears the most from where you are. It is unlimited and leaves the stock alone.</p><p><b>Hint</b> shows a good move. <b>Undo</b> takes back any number of moves.</p><h3>Scoring</h3><p>The first card of a streak earns 100 points and each one after it earns 25 more. At the end every unused draw adds ${G.DRAW_BONUS} points. A help card costs ${G.HELP_COST} points.</p><h3>Challenges</h3><p>Each level has an optional challenge worth a star. Hints and undo are allowed, help cards are not.</p><h3>Saving</h3><p>Every game you start is saved automatically on this device.</p>`,
+      `<ul><li>Atinge o carte descoperită cu o treaptă mai mare sau mai mică decât cartea curentă. Culoarea nu contează.</li><li>Regele și Asul se leagă între ei.</li><li>O carte se întoarce când dispar ambele cărți care o acoperă.</li><li>Dacă nimic nu se potrivește, atinge pachetul. Ai 23 de trageri, iar fiecare întrerupe seria.</li><li>Câștigi când cureți toate cele 28 de cărți.</li></ul><h3>Când te blochezi</h3><p><b>Dă-mi o carte</b> îți dă cartea cu care poți lua cele mai multe cărți din poziția ta. E nelimitat și nu consumă pachetul.</p><p><b>Indiciu</b> îți arată o mutare bună. <b>Înapoi</b> anulează oricâte mutări.</p><h3>Punctaj</h3><p>Prima carte dintr-o serie aduce 100 de puncte, iar fiecare carte la rând aduce cu 25 mai mult. La final primești ${G.DRAW_BONUS} de puncte pentru fiecare tragere nefolosită. O carte de ajutor costă ${G.HELP_COST} de puncte.</p><h3>Provocări</h3><p>Fiecare nivel are o provocare opțională, pentru o stea. Indiciile și anulările sunt permise, cărțile de ajutor nu.</p><h3>Salvare</h3><p>Progresul și partidele începute se salvează singure pe acest telefon, după fiecare mutare, și fără internet.</p>`,
+      `<ul><li>Tap an open card one rank above or below the current card. Suits do not matter.</li><li>The king and the ace connect.</li><li>A card turns over once both cards covering it are gone.</li><li>With no match, tap the stock. There are 23 draws, and each one resets your streak.</li><li>Clear all 28 cards to win.</li></ul><h3>When you are stuck</h3><p><b>Give me a card</b> hands you the card that clears the most from where you are. It is unlimited and leaves the stock alone.</p><p><b>Hint</b> shows a good move. <b>Undo</b> takes back any number of moves.</p><h3>Scoring</h3><p>The first card of a streak earns 100 points and each one after it earns 25 more. At the end every unused draw adds ${G.DRAW_BONUS} points. A help card costs ${G.HELP_COST} points.</p><h3>Challenges</h3><p>Each level has an optional challenge worth a star. Hints and undo are allowed, help cards are not.</p><h3>Saving</h3><p>Progress and unfinished games are saved on this device after every move, offline too.</p>`,
     ),
   );
 }
@@ -562,6 +560,9 @@ $("help").onclick = help;
 $("go-home").onclick = goHome;
 $("open-menu").onclick = menu;
 document.addEventListener("touchstart", () => {}, { passive: true }); // lets iOS show pressed buttons
+
+// Ask the browser to keep the saved progress even when the device runs low on space.
+navigator.storage?.persist?.().catch(() => {});
 
 history.replaceState(null, "");
 show("home");
