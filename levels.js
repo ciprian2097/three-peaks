@@ -56,7 +56,7 @@ export const CHAPTERS = [
   {
     ro: ["Vârful Stelelor", "Expert", "Compară următoarele două mutări și păstrează trageri pentru ultimul vârf."],
     en: ["Summit of Stars", "Expert", "Compare your next two moves and keep draws for the last peak."],
-    sky: ["#101a45", "#4a5fa5"], hills: ["#3d5191", "#2a3a74", "#1b2756", "#101838"], sun: "#f4f1dc",
+    sky: ["#101a45", "#4a5fa5"], stars: true, hills: ["#3d5191", "#2a3a74", "#1b2756", "#101838"], sun: "#f4f1dc",
     levels: [
       [880, "s", 7, "Prima stea", "First star"],
       [1071, "d", 21, "Zăpezi", "Snowfields"],

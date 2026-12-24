@@ -10,3 +10,5 @@ Joc de solitaire TriPeaks pentru telefon, instalabil ca aplicație (PWA). Merge 
 Fără build: sunt fișiere statice. Local: `python3 -m http.server`, apoi `http://localhost:8000`.
 
 Teste: `npm install && npm test`
+
+După orice modificare: `npm run stamp`, altfel telefoanele cu jocul instalat nu primesc versiunea nouă.

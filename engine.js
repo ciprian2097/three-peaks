@@ -47,9 +47,14 @@ const playable = (deal, left, top) => {
   return out;
 };
 
+// Scoring: longer runs pay more, unused draws pay at the end, help cards cost a little.
+export const HELP_COST = 100;
+export const DRAW_BONUS = 50;
+export const cardPoints = (streak) => 100 + 25 * (streak - 1);
+
 // Moves: a slot number (play), "d" (draw), or "g<card>" (help card, does not use the stock).
 export function replay(deal, moves) {
-  const s = { deal, left: FULL, top: deal.first, drawn: 0, streak: 0, best: 0, helps: 0, gift: false };
+  const s = { deal, left: FULL, top: deal.first, drawn: 0, streak: 0, best: 0, helps: 0, gift: false, score: 0 };
   for (const m of moves) {
     if (typeof m === "number") {
       if (!SLOTS[m] || !isOpen(s.left, m) || !touches(deal.table[m], s.top)) return null;
@@ -57,6 +62,7 @@ export function replay(deal, moves) {
       s.top = deal.table[m];
       s.streak++;
       s.best = Math.max(s.best, s.streak);
+      s.score += cardPoints(s.streak);
       s.gift = false;
     } else if (m === "d") {
       if (s.drawn >= deal.stock.length || !s.left) return null;
@@ -66,10 +72,12 @@ export function replay(deal, moves) {
     } else if (/^g\d+$/.test(m) && +m.slice(1) < 52 && s.left) {
       s.top = +m.slice(1);
       s.helps++;
+      s.score = Math.max(0, s.score - HELP_COST);
       s.streak = 0;
       s.gift = true;
     } else return null;
   }
+  if (!s.left) s.score += (deal.stock.length - s.drawn) * DRAW_BONUS;
   return s;
 }
 
@@ -125,13 +133,14 @@ export function longestRun(deal, left, top, budget = { n: 4000 }) {
   return best;
 }
 
-/** Best next move: a winning one if known, otherwise the longest run, then a draw. */
-export function hintMove(s) {
-  const win = winningMove(s);
-  if (win !== undefined && win !== null) return win;
+/** Best next move: a winning one if known, otherwise the longest run, then a draw.
+ *  `lost` is true only when it is proven that the deal cannot be finished without a help card. */
+export function hint(s) {
+  const win = winningMove(s, 100000);
+  if (win !== undefined && win !== null) return { move: win, lost: false };
   const run = longestRun(s.deal, s.left, s.top);
-  if (run.length) return run[0];
-  return s.drawn < s.deal.stock.length ? "d" : null;
+  const move = run.length ? run[0] : s.drawn < s.deal.stock.length ? "d" : null;
+  return { move, lost: win === null };
 }
 
 /** The card that clears the most from here. Every open card has a neighbour, so it always helps. */

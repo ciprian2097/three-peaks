@@ -1,9 +1,11 @@
-// Offline support for the game only (scope: this folder). Serves the saved copy, refreshes it in the background.
-const CACHE = "three-peaks-1";
+// Offline support. All files of a version are saved together and served from that copy, so versions never mix.
+// VERSION is a fingerprint of the files below: run `npm run stamp` after every change (npm test checks it).
+const VERSION = "100d740c5c";
 const FILES = [
-  "./index.html", "./style.css", "./app.js", "./engine.js", "./levels.js", "./manifest.webmanifest",
-  "./fonts/rokkitt-latin-wght-normal.woff2", "./fonts/rokkitt-latin-ext-wght-normal.woff2", "./icons/icon-192.png",
+  "index.html", "style.css", "app.js", "engine.js", "levels.js", "scene.js", "sound.js", "manifest.webmanifest",
+  "fonts/rokkitt-latin-wght-normal.woff2", "fonts/rokkitt-latin-ext-wght-normal.woff2", "icons/icon-192.png",
 ];
+const CACHE = `three-peaks-${VERSION}`;
 // Browsers reject redirected responses for page loads, and hosts may redirect index.html to the folder.
 const clean = async (r) => (r.redirected ? new Response(await r.blob(), { headers: r.headers }) : r);
 
@@ -27,14 +29,6 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || !url.href.startsWith(self.registration.scope)) return;
-  const key = e.request.mode === "navigate" ? "./index.html" : url.origin + url.pathname;
-  const fresh = (async () => {
-    const r = await fetch(e.request.mode === "navigate" ? key : e.request);
-    if (!r.ok) return r;
-    const c = await clean(r);
-    await (await caches.open(CACHE)).put(key, c.clone());
-    return c;
-  })();
-  e.waitUntil(fresh.catch(() => {}));
-  e.respondWith((async () => (await (await caches.open(CACHE)).match(key)) || fresh)());
+  const key = e.request.mode === "navigate" ? "index.html" : url.origin + url.pathname;
+  e.respondWith((async () => (await (await caches.open(CACHE)).match(key)) || fetch(e.request))());
 });

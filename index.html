@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A TriPeaks solitaire card game for phones, in Romanian and English. The player clears three peaks of cards by tapping cards one rank above or below the current card, across 30 fixed deals in five mountain chapters plus endless random deals. It has undo, hints and unlimited help cards when stuck. It looks like an illustrated mountain poster. Also known as Tri Peaks, Triple Peaks or Three Peaks solitaire.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#241a3a">
+<meta name="theme-color" content="#6b3f77">
 <meta name="description" content="Solitaire TriPeaks cu 30 de niveluri și ajutoare nelimitate.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,10 +18,22 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s0" viewBox="0 0 24 24"><path d="M12 2C7 7.500 3 10.500 3 14.500 3 17.200 5 19 7.300 19c1.500 0 2.800-.7 3.700-1.800-.2 2-.9 3.500-2.200 4.800h6.400c-1.300-1.300-2-2.800-2.200-4.800.9 1.100 2.200 1.800 3.700 1.800 2.300 0 4.300-1.800 4.300-4.500C21 10.500 17 7.500 12 2z"/></symbol>
+  <symbol id="s1" viewBox="0 0 24 24"><path d="M12 21.500C5 15.500 2 12 2 8.200 2 5.200 4.300 3 7 3c2.200 0 4 1.200 5 3.200C13 4.200 14.800 3 17 3c2.700 0 5 2.200 5 5.200 0 3.800-3 7.300-10 13.300z"/></symbol>
+  <symbol id="s2" viewBox="0 0 24 24"><path d="m12 1.500 8 10.500-8 10.500L4 12z"/></symbol>
+  <symbol id="s3" viewBox="0 0 24 24"><circle cx="12" cy="6.800" r="4.700"/><circle cx="6.700" cy="14" r="4.700"/><circle cx="17.300" cy="14" r="4.700"/><path d="M10.500 10h3c0 5.500.6 9 2.400 12H8.100c1.800-3 2.400-6.500 2.400-12z"/></symbol>
+</svg>
 <div id="scene" aria-hidden="true"></div>
-<main>
+<div id="edge-top" aria-hidden="true"></div>
+<div id="edge-bottom" aria-hidden="true"></div>
+
+<main id="home" class="view" hidden></main>
+<main id="levels" class="view" hidden></main>
+<main id="game" class="view" hidden>
   <header>
-    <button id="open-map" class="level"><small id="chapter"></small><strong id="name"></strong></button>
+    <button id="go-home" class="round"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7M6 10v10h12V10"/></svg></button>
+    <h1><small id="chapter"></small><span id="name"></span></h1>
     <button id="open-menu" class="round" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <dl id="stats"></dl>
@@ -29,12 +41,13 @@
   <section id="table"><div id="tableau"></div><div id="piles"></div></section>
   <p id="say" role="status" aria-live="polite"></p>
   <nav>
-    <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" transform="translate(0 -2)"/></svg><span></span></button>
-    <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0c-.6.5-.8 1-.8 1.500h-5.400c0-.5-.2-1-.8-1.500z"/></svg><span></span></button>
+    <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 4 4 9l5 5M4 9h10a5.500 5.500 0 0 1 0 11h-3"/></svg><span></span></button>
+    <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0c-.6.5-.8 1-.8 1.500H9.300c0-.5-.2-1-.8-1.500z"/></svg><span></span></button>
     <button id="help"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span></span></button>
   </nav>
 </main>
 <dialog id="sheet" aria-labelledby="sheet-title"><div id="sheet-body"></div></dialog>
+<noscript><p style="position:relative;padding:40px 20px;color:#fff">Jocul are nevoie de JavaScript. This game needs JavaScript.</p></noscript>
 <script type="module" src="app.js"></script>
 </body>
 </html>

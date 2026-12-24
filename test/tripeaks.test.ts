@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import * as engine from "../engine.js";
 // @ts-expect-error static game files are plain JavaScript
 import { LEVELS } from "../levels.js";
+// @ts-expect-error plain JavaScript
+import { fingerprint } from "../tools/stamp.mjs";
 
 type State = { left: number; gift: boolean; helps: number };
 
@@ -42,5 +44,36 @@ describe("TriPeaks game", () => {
     expect(engine.replay(deal, [0])).toBeNull();
     expect(engine.replay(deal, ["g99"])).toBeNull();
     expect(engine.replay(deal, Array(24).fill("d"))).toBeNull();
+  });
+
+  it("pays more for streaks and unused draws, less for help cards", () => {
+    const deal = { table: Array(28).fill(0), first: 1, stock: Array(23).fill(1) };
+    expect(engine.replay(deal, [18]).score).toBe(100);
+    expect(engine.replay(deal, [18, "g1"]).score).toBe(0);
+    const climb = { ...deal, table: Array.from({ length: 28 }, (_, i) => i % 2) };
+    const all = Array.from({ length: 28 }, (_, i) => 27 - i);
+    const won = engine.replay({ ...climb, first: 0 }, all);
+    expect(won.left).toBe(0);
+    expect(won.score).toBe(2800 + 25 * (27 * 14) + 23 * 50);
+  });
+
+  it("never claims a deal is lost when it can be won", () => {
+    for (const level of LEVELS.slice(0, 10)) {
+      const deal = engine.dealFrom(level.seed);
+      const moves: (string | number)[] = [];
+      let state = engine.replay(deal, moves);
+      while (state.left) {
+        const { move, lost } = engine.hint(state);
+        expect(lost).toBe(false);
+        moves.push(move);
+        state = engine.replay(deal, moves);
+      }
+      expect(state.helps).toBe(0);
+    }
+  });
+
+  it("has a service worker version that matches the files (run: npm run stamp)", () => {
+    const { version, current } = fingerprint();
+    expect(current).toBe(version);
   });
 });
