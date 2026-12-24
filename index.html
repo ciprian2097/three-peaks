@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Three Peaks</title>
+<meta name="claude:search" content="A TriPeaks solitaire card game for phones, in Romanian and English. The player clears three peaks of cards by tapping cards one rank above or below the current card, across 30 fixed deals in five mountain chapters plus endless random deals. It has undo, hints and unlimited help cards when stuck. It looks like an illustrated mountain poster. Also known as Tri Peaks, Triple Peaks or Three Peaks solitaire.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#241a3a">
+<meta name="description" content="Solitaire TriPeaks cu 30 de niveluri și ajutoare nelimitate.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Three Peaks">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+<main>
+  <header>
+    <button id="open-map" class="level"><small id="chapter"></small><strong id="name"></strong></button>
+    <button id="open-menu" class="round" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+  <dl id="stats"></dl>
+  <p id="goal"></p>
+  <section id="table"><div id="tableau"></div><div id="piles"></div></section>
+  <p id="say" role="status" aria-live="polite"></p>
+  <nav>
+    <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" transform="translate(0 -2)"/></svg><span></span></button>
+    <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.500 15a6 6 0 1 1 7 0c-.6.5-.8 1-.8 1.500h-5.400c0-.5-.2-1-.8-1.500z"/></svg><span></span></button>
+    <button id="help"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span></span></button>
+  </nav>
+</main>
+<dialog id="sheet" aria-labelledby="sheet-title"><div id="sheet-body"></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

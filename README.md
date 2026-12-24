@@ -1,0 +1,12 @@
+# Three Peaks
+
+Joc de solitaire TriPeaks pentru telefon, instalabil ca aplicație (PWA). Merge și fără internet.
+
+- 30 de niveluri în 5 capitole, toate verificate că se pot câștiga, plus partide libere
+- „Dă-mi o carte”: cartea de care ai nevoie când ești blocat, nelimitat
+- Indiciu, anulare nelimitată, provocări, hartă, salvare automată
+- Română și engleză
+
+Fără build: sunt fișiere statice. Local: `python3 -m http.server`, apoi `http://localhost:8000`.
+
+Teste: `npm install && npm test`
