@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error static game files are plain JavaScript
 import * as engine from "../engine.js";
 // @ts-expect-error static game files are plain JavaScript
-import { LEVELS } from "../levels.js";
+import { chapterAt, levelAt } from "../levels.js";
 // @ts-expect-error plain JavaScript
 import { fingerprint } from "../tools/stamp.mjs";
 
 type State = { left: number; gift: boolean; helps: number };
+
+const LEVELS = Array.from({ length: 30 }, (_, i) => levelAt(i));
 
 describe("TriPeaks game", () => {
   it("has 30 levels that can all be won without help cards", () => {
@@ -75,5 +77,25 @@ describe("TriPeaks game", () => {
   it("has a service worker version that matches the files (run: npm run stamp)", () => {
     const { version, current } = fingerprint();
     expect(current).toBe(version);
+  });
+
+  it("keeps making winnable levels with reachable goals after level 30", () => {
+    const seeds = new Set();
+    for (let i = 30; i < 330; i++) {
+      const level = levelAt(i);
+      const deal = engine.dealFrom(level.seed);
+      const end = engine.replay(deal, engine.winningLine(engine.replay(deal, []), 40000));
+      expect(engine.status(end)).toBe("won");
+      if (level.goal === "s") expect(end.best).toBeGreaterThanOrEqual(level.value);
+      else expect(end.drawn).toBeLessThanOrEqual(level.value);
+      seeds.add(level.seed);
+    }
+    expect(seeds.size).toBe(300);
+    expect(new Set(Array.from({ length: 40 }, (_, k) => chapterAt(k).ro[0])).size).toBe(40);
+  });
+
+  // If this fails, levels that people already played have changed. Fix the code, not the numbers.
+  it("never changes a level once released", () => {
+    expect([30, 31, 35, 99, 999].map((i) => levelAt(i).seed)).toEqual([2064578302,1166881666,732413117,457225025,372425921]);
   });
 });

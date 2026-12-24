@@ -1,5 +1,5 @@
 import * as G from "./engine.js";
-import { CHAPTERS, LEVELS } from "./levels.js";
+import { PER_CHAPTER, PLACES, chapterAt, chapterOf, levelAt } from "./levels.js";
 import { sceneSvg, stripSvg } from "./scene.js";
 import { audio, play as sound } from "./sound.js";
 
@@ -48,7 +48,10 @@ const t = (ro, en) => (store.lang === "en" ? en : ro);
 const say = (text) => ($("say").textContent = text);
 const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n === 0 || (n % 100 > 0 && n % 100 < 20) ? few : many}`;
 const drawsText = (n) => t(plural(n, "tragere", "trageri", "de trageri"), n === 1 ? "1 draw" : `${n} draws`);
-const nameOf = (l) => (l ? t(l.ro, l.en) : t("Partidă liberă", "Free deal"));
+const isLevel = (k) => /^\d{1,6}$/.test(k);
+const nameOf = (k) => (isLevel(k) ? t(`Nivelul ${+k + 1}`, `Level ${+k + 1}`) : t("Partidă liberă", "Free deal"));
+/** The first 30 levels have their own names; later ones carry the name of the place. */
+const placeOf = (k) => (levelAt(+k).ro ? t(levelAt(+k).ro, levelAt(+k).en) : chapterAt(chapterOf(k))[store.lang][0]);
 const goalText = (l) =>
   l.goal === "s"
     ? t(`Serie de minimum\u00a0${l.value}`, `Streak of ${l.value}+`)
@@ -58,25 +61,31 @@ const spoken = (card) => `${RANKS[card % 13]} ${t("de", "of")} ${t(...SUIT_NAMES
 // ---------- current deal ----------
 let id, seed, moves, deal, state;
 let busy = false; // true while the winning animation plays
-const level = () => LEVELS[id];
-const chapter = () => CHAPTERS[level() ? level().chapter : seed % CHAPTERS.length];
+const level = () => (isLevel(id) ? levelAt(+id) : null);
+const chapter = () => (level() ? chapterAt(level().chapter) : PLACES[seed % PLACES.length]);
 const goalMet = (l) => !state.helps && (l.goal === "s" ? state.best >= l.value : state.drawn <= l.value);
 const inProgress = (k) => Array.isArray(store.games[k]?.moves) && store.games[k].moves.length > 0 && (k !== "free" || store.games[k].seed > 0);
 const doneCount = () => Object.keys(store.records).length;
 
+/** The first level after the furthest one cleared. */
+const reached = () => Math.max(-1, ...Object.keys(store.records).filter(isLevel).map(Number)) + 1;
+
 /** What the main button on the home screen starts. */
 function target() {
-  if ((LEVELS[store.last] || store.last === "free") && inProgress(store.last)) return store.last;
-  const after = LEVELS.findIndex((_, i) => i > Number(store.last) && !store.records[i]);
-  const any = after >= 0 ? after : LEVELS.findIndex((_, i) => !store.records[i]);
-  return any >= 0 ? String(any) : "free";
+  if (inProgress(store.last)) return store.last;
+  let i = isLevel(store.last) ? +store.last : reached();
+  while (store.records[i]) i++;
+  return String(i);
 }
 
 function open(next, { fresh = false } = {}) {
   id = String(next);
-  const kept = !fresh && inProgress(id) ? store.games[id] : null;
+  let kept = !fresh && inProgress(id) ? store.games[id] : null;
   if (id === "free") seed = kept?.seed ?? G.randomSeed();
-  else seed = level().seed;
+  else {
+    seed = level().seed;
+    if (kept && kept.seed && kept.seed !== seed) kept = null;
+  }
   startDeal(kept?.moves ?? []);
 }
 
@@ -116,7 +125,7 @@ function show(next) {
   view = next;
   for (const v of ["home", "levels", "game"]) $(v).hidden = v !== next;
   document.documentElement.lang = store.lang;
-  const c = next === "game" ? chapter() : CHAPTERS[3];
+  const c = next === "game" ? chapter() : PLACES[3];
   $("scene").innerHTML = sceneSvg(c, next === "home" ? 130 : 0);
   $("scene").style.background = `linear-gradient(${c.sky[0]}, ${c.sky[1]} 58%)`;
   const top = next === "levels" ? "#fff8e8" : c.sky[0], ground = next === "levels" ? "#fff8e8" : c.hills[3];
@@ -140,13 +149,13 @@ const face = (card) => `<b>${RANKS[card % 13]}</b>${suit((card / 13) | 0)}`;
 const tint = (card) => ([1, 2].includes((card / 13) | 0) ? " red" : "");
 
 function home() {
-  const next = target(), going = inProgress(next), l = LEVELS[next];
+  const next = target(), going = inProgress(next);
   const stars = Object.values(store.records).filter((r) => r.goal).length;
   $("home").innerHTML = `<h1>Three Peaks</h1>
-    <p>${doneCount() ? t(`Niveluri: ${doneCount()} din 30. Provocări: ${stars}`, `Levels: ${doneCount()} of 30. Challenges: ${stars}`) : t("Solitaire TriPeaks cu 30 de niveluri", "TriPeaks solitaire with 30 levels")}</p>
+    <p>${doneCount() ? t(`Niveluri terminate: ${doneCount()}. Stele: ${stars}`, `Levels cleared: ${doneCount()}. Stars: ${stars}`) : t("Solitaire TriPeaks cu niveluri nesfârșite", "TriPeaks solitaire with endless levels")}</p>
     <div class="fan" aria-hidden="true">${[[11, -24], [38, -8], [0, 8], [14, 24]].map(([card, r]) => `<div class="c${tint(card)}" style="--r:${r}deg">${face(card)}</div>`).join("")}</div>
     <div class="btns">
-      <button class="btn main" data-a="play">${going ? t("Continuă", "Continue") : t("Joacă", "Play")}<small>${l ? `${t("Nivelul", "Level")} ${+next + 1}: ` : ""}${nameOf(l)}</small></button>
+      <button class="btn main" data-a="play">${going ? t("Continuă", "Continue") : t("Joacă", "Play")}<small>${nameOf(next)}${isLevel(next) ? `: ${placeOf(next)}` : ""}</small></button>
       <button class="btn half" data-a="levels">${t("Niveluri", "Levels")}</button>
       <button class="btn half" data-a="free">${t("Partidă liberă", "Free deal")}</button>
       <button class="btn" data-a="stats">${t("Statistici", "Stats")}</button>
@@ -155,18 +164,32 @@ function home() {
     </div>`;
 }
 
+let firstShown = 0;
 const STAR = `<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.800 5.800 6.200.9-4.500 4.400 1.100 6.300L12 17.400l-5.600 3 1.100-6.300L3 9.700l6.200-.9z"/></svg>`;
 const CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>`;
-function levels() {
+const RECENT = 5; // chapters listed at first; older ones on request
+function levels(from = null, stay = null) {
+  const last = Math.max(4, chapterOf(reached()), isLevel(target()) ? chapterOf(target()) : 0);
+  const first = Math.max(0, from ?? last - RECENT + 1);
+  const shown = Array.from({ length: last - first + 1 }, (_, n) => first + n);
+  firstShown = first;
   $("levels").innerHTML = `<header><button class="round" data-a="home" aria-label="${t("Ecranul principal", "Home")}"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h1>${t("Niveluri", "Levels")}</h1><i></i></header>
-    <p>${t(`${doneCount()} din 30 terminate. Steaua arată provocarea reușită.`, `${doneCount()} of 30 cleared. The star marks a challenge met.`)}</p>
-    <div class="bar"><span style="width:${(doneCount() / 30) * 100}%"></span></div>` +
-    CHAPTERS.map((c, k) => `<div class="strip">${stripSvg(c, `strip${k}`)}<h2>${c[store.lang][0]}</h2></div><p>${c[store.lang][1]}. ${c[store.lang][2]}</p><div class="levels">${LEVELS.map((l, i) => {
-      if (l.chapter !== k) return "";
+    <p>${t(`Terminate: ${doneCount()}. Steaua arată provocarea reușită.`, `Cleared: ${doneCount()}. The star marks a challenge met.`)}</p>
+    ${first ? `<div class="stack">${btn("older", t("Arată capitolele anterioare", "Show earlier chapters"))}</div>` : ""}` +
+    shown.map((k) => {
+      const c = chapterAt(k), own = Array.from({ length: PER_CHAPTER }, (_, n) => k * PER_CHAPTER + n);
+      return `<div class="strip">${stripSvg(c, `strip${k}`)}<h2>${c[store.lang][0]}</h2><b>${own.filter((i) => store.records[i]).length}/${PER_CHAPTER}</b></div><p>${c[store.lang][1]}. ${c[store.lang][2]}</p><div class="levels">${own.map((i) => {
       const r = store.records[i];
-      const info = inProgress(i) ? t("Partidă începută", "In progress") : r?.score ? `${t("Record", "Best")}: ${r.score}` : goalText(l);
-      return `<button data-a="start:${i}" class="${r ? "done" : ""}${inProgress(i) ? " on" : ""}"><strong>${i + 1}. ${nameOf(l)}</strong>${info}${r?.goal ? STAR : r ? CHECK : ""}</button>`;
-    }).join("")}</div>`).join("");
+      const info = inProgress(i) ? t("Partidă începută", "In progress") : r?.score ? `${t("Record", "Best")}: ${r.score}` : goalText(levelAt(i));
+      return `<button data-a="start:${i}" class="${r ? "done" : ""}${inProgress(i) ? " on" : ""}"><strong>${levelAt(i).ro ? `${i + 1}. ${placeOf(i)}` : nameOf(i)}</strong>${info}${r?.goal ? STAR : r ? CHECK : ""}</button>`;
+    }).join("")}</div>`;
+    }).join("") +
+    `<p class="more">${t(`Urmează: ${chapterAt(last + 1).ro[0]}. Capitolele noi se deschid pe măsură ce avansezi, la nesfârșit.`, `Next: ${chapterAt(last + 1).en[0]}. New chapters keep opening as you advance, without end.`)}</p>`;
+  if (stay !== null) {
+    // Earlier chapters were added above: keep the same place in view.
+    $("levels").scrollTop = $("levels").scrollHeight - stay;
+    return;
+  }
   const now = $("levels").querySelector(`[data-a="start:${target()}"]`);
   $("levels").scrollTop = 0;
   if (now && now.getBoundingClientRect().bottom > innerHeight) now.scrollIntoView({ block: "center" });
@@ -177,8 +200,8 @@ const BACK = `<svg viewBox="0 0 40 60" preserveAspectRatio="xMidYMid slice"><pat
 
 function render({ before = null, dealing = false } = {}) {
   const l = level();
-  $("chapter").textContent = l ? `${chapter()[store.lang][0]}, ${l.n + 1}/6` : `${t("Câștigate", "Won")}: ${store.freeWins}`;
-  $("name").textContent = nameOf(l);
+  $("chapter").textContent = l ? placeOf(id) : `${t("Câștigate", "Won")}: ${store.freeWins}`;
+  $("name").textContent = nameOf(id);
   $("go-home").setAttribute("aria-label", t("Ecranul principal", "Home"));
   $("open-menu").setAttribute("aria-label", t("Meniu", "Menu"));
 
@@ -374,7 +397,7 @@ function won() {
   celebrate();
   busy = true;
   const next = l ? target() : "free";
-  const total = doneCount();
+  const last = l && l.n === PER_CHAPTER - 1;
   setTimeout(() => {
     if (!busy) return; // the player already left this screen
     busy = false;
@@ -383,8 +406,8 @@ function won() {
       `<p class="big">${state.score}</p><p style="text-align:center">${record ? t("Record nou!", "New best!") : l && old?.score ? `${t("Recordul tău", "Your best")}: ${store.records[id].score}` : t("puncte", "points")}</p>` +
         nums([[t("Trageri", "Draws"), state.drawn], [t("Seria maximă", "Top streak"), state.best], [t("Ajutoare", "Help cards"), state.helps]]) +
         (note ? `<p>${note}</p>` : "") +
-        (l ? `<p>${total === 30 ? t("Ai terminat toate cele 30 de niveluri. Felicitări!", "You cleared all 30 levels. Congratulations!") : t(`Niveluri terminate: ${total} din 30.`, `Levels cleared: ${total} of 30.`)}</p>` : "") +
-        `<div class="stack">${btn("next", next === "free" ? t("Altă partidă liberă", "Another free deal") : `${t("Mai departe", "Next")}: ${nameOf(LEVELS[next])}`, "main")}${btn("restart", t("Joacă din nou", "Play again"))}${btn("home", t("Ecranul principal", "Home"))}</div>`,
+        (l ? `<p>${last ? t(`Ai trecut de ${chapter().ro[0]}. Urmează ${chapterAt(l.chapter + 1).ro[0]}.`, `You made it through ${chapter().en[0]}. Next: ${chapterAt(l.chapter + 1).en[0]}.`) : t(`Niveluri terminate: ${doneCount()}.`, `Levels cleared: ${doneCount()}.`)}</p>` : "") +
+        `<div class="stack">${btn("next", next === "free" ? t("Altă partidă liberă", "Another free deal") : `${t("Mai departe", "Next")}: ${nameOf(next)}`, "main")}${btn("restart", t("Joacă din nou", "Play again"))}${btn("home", t("Ecranul principal", "Home"))}</div>`,
       { next: () => open(next), restart: again, home: goHome },
       true,
     );
@@ -427,7 +450,7 @@ function stats() {
   const r = Object.values(store.records), best = Math.max(0, ...r.map((x) => x.score || 0));
   sheet(
     t("Statistici", "Stats"),
-    nums([[t("Victorii", "Wins"), store.wins], [t("Niveluri", "Levels"), `${doneCount()}/30`], [t("Provocări", "Challenges"), `${r.filter((x) => x.goal).length}/30`]]) +
+    nums([[t("Victorii", "Wins"), store.wins], [t("Niveluri", "Levels"), doneCount()], [t("Stele", "Stars"), r.filter((x) => x.goal).length]]) +
       nums([[t("Scor maxim", "Top score"), best], [t("Seria maximă", "Top streak"), Math.max(store.streak, 0, ...r.map((x) => x.streak || 0))], [t("Ajutoare", "Help cards"), store.helps]]),
   );
 }
@@ -507,6 +530,7 @@ const common = {
   play: () => open(target()),
   start: (i) => open(i),
   levels: () => show("levels"),
+  older: () => levels(firstShown - 10, $("levels").scrollHeight - $("levels").scrollTop),
   home: goHome,
   free, stats, rules, settings, confirmRestart,
 };

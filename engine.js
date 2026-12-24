@@ -22,14 +22,19 @@ export const touches = (a, b) => {
   return d === 1 || d === 12;
 };
 
-export function dealFrom(seed) {
+/** Repeatable random numbers in [0, 1) for a seed. */
+export function randomFrom(seed) {
   let a = seed >>> 0;
-  const random = () => {
+  return () => {
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+export function dealFrom(seed) {
+  const random = randomFrom(seed);
   const deck = Array.from({ length: 52 }, (_, i) => i);
   for (let i = 51; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -86,28 +91,59 @@ export const cardsLeft = (s) => SLOTS.reduce((n, _, i) => n + ((s.left >> i) & 1
 export const status = (s) =>
   !s.left ? "won" : s.drawn >= s.deal.stock.length && !legal(s).length ? "stuck" : "playing";
 
-/** First move of a winning line; null when none exists; undefined when the budget ran out. */
-export function winningMove(s, budget = 150000) {
+/** A full winning line; null when none exists; undefined when the budget ran out. */
+export function winningLine(s, budget = 150000) {
   const { deal } = s;
   const seen = new Set();
   const visit = (left, top, drawn) => {
-    if (!left) return true;
+    if (!left) return [];
     if (budget-- < 0) return undefined;
     const key = (left * 24 + drawn) * 13 + rankOf(top);
     if (seen.has(key)) return false;
     seen.add(key);
     for (const i of byReveals(deal, left, playable(deal, left, top))) {
       const r = visit(left & ~(1 << i), deal.table[i], drawn);
-      if (r !== false) return r && { move: i };
+      if (r !== false) {
+        r?.push(i);
+        return r;
+      }
     }
     if (drawn < deal.stock.length) {
       const r = visit(left, deal.stock[drawn], drawn + 1);
-      if (r !== false) return r && { move: "d" };
+      if (r !== false) {
+        r?.push("d");
+        return r;
+      }
     }
     return false;
   };
   const r = visit(s.left, s.top, s.drawn);
-  return r === undefined ? undefined : r ? r.move : null;
+  return r === undefined ? undefined : r ? r.reverse() : null;
+}
+
+/** First move of a winning line; null and undefined as above. */
+export function winningMove(s, budget) {
+  const line = winningLine(s, budget);
+  return line ? line[0] : line;
+}
+
+/** How often a player who takes any match at random wins: 1 is very easy, 0 is very hard. */
+export function easeOf(deal, random, games = 80) {
+  let won = 0;
+  for (let g = 0; g < games; g++) {
+    let left = FULL, top = deal.first, drawn = 0;
+    while (left) {
+      const list = playable(deal, left, top);
+      if (list.length) {
+        const i = list[Math.floor(random() * list.length)];
+        left &= ~(1 << i);
+        top = deal.table[i];
+      } else if (drawn < deal.stock.length) top = deal.stock[drawn++];
+      else break;
+    }
+    if (!left) won++;
+  }
+  return won / games;
 }
 
 function byReveals(deal, left, list) {

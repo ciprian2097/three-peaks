@@ -2,7 +2,7 @@
 
 Joc de solitaire TriPeaks pentru telefon, instalabil ca aplicație (PWA). Merge și fără internet.
 
-- 30 de niveluri în 5 capitole, toate verificate că se pot câștiga, plus partide libere
+- Niveluri nesfârșite: primele 30 alese de mână, restul calculate din numărul nivelului, toate verificate că se pot câștiga
 - „Dă-mi o carte”: cartea de care ai nevoie când ești blocat, nelimitat
 - Indiciu, anulare nelimitată, provocări, hartă, salvare automată
 - Română și engleză

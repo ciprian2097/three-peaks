@@ -1,6 +1,6 @@
 // Offline support. All files of a version are saved together and served from that copy, so versions never mix.
 // VERSION is a fingerprint of the files below: run `npm run stamp` after every change (npm test checks it).
-const VERSION = "100d740c5c";
+const VERSION = "34cc07ee3e";
 const FILES = [
   "index.html", "style.css", "app.js", "engine.js", "levels.js", "scene.js", "sound.js", "manifest.webmanifest",
   "fonts/rokkitt-latin-wght-normal.woff2", "fonts/rokkitt-latin-ext-wght-normal.woff2", "icons/icon-192.png",
